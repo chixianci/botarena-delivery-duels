@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BotArena • Delivery duels</title>
+<link rel="stylesheet" href="arena.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#arena"><svg viewBox="0 0 40 40" width="38" aria-hidden="true"><path fill="#d0fa58" d="M4 9h11l5-6 5 6h11l4 20-9 7H9l-9-7z"/><path fill="#15161a" d="M6 17h28v9H6z"/><path stroke="#d0fa58" stroke-width="5" d="M13 19v5m14-5v5"/></svg>BotArena</a>
+<nav aria-label="Main">
+<a href="#arena">Arena</a><a href="#replay">Replay</a><a href="#league">Leaderboard</a><a href="#compare">Compare</a><a href="#developer">Developer</a>
+</nav>
+<button id="guide">?  Rules</button>
+</div></header>
+<main class="wrap" id="app"></main>
+<dialog id="rules">
+<h2>Sealed bids</h2>
+<p>Two bots get 24 capacity each. Each delivery uses 1–5 units and has a ceiling of 8–28 points. A bot sees the order and its own capacity. Both bids stay hidden until they are locked.</p>
+<p>Pass or bid an integer above cost (3 × units) up to the ceiling. The lowest affordable valid bid wins. Seat 1 breaks ties. No valid bid means no delivery.</p>
+<p>Only the winner spends capacity and scores its bid minus cost. After 30 orders, reset both capacities, swap seats and repeat the same sequence. The higher combined score wins. Equal scores draw.</p>
+<form method="dialog"><button class="primary">Got it</button></form>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script src="bots.js"></script>
+<script src="duel.js"></script>
+<script src="analysis.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+</body></html>
