@@ -89,6 +89,12 @@ label{display:grid;gap:6px}
 .foot button,td button{font-size:14px;height:32px;padding:0 10px}
 .foot a{margin-left:12px}
 .replay .identity b{font-size:48px;letter-spacing:-2px}
+.audit{margin-top:40px}
+.audit .stats{margin-bottom:32px}
+.audit .stats>div{display:block;text-align:center}
+.audit td{font-size:16px}
+.audit .sheet{max-height:550px}
+.audit th{position:sticky;top:0}
 .replay .setup{margin-bottom:18px}
 .switch{margin-bottom:12px;color:var(--dim)}
 .switch button{height:34px;color:var(--lime)}

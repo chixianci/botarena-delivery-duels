@@ -11,6 +11,7 @@ let log=duel('Pace v2','Dice',317), hash=logHash(log);
 let at=0, page='', timer=null, delay=1150, noticeTimer, bestSeed=317;
 let x='Pace v1', y='Pace v2', seeds=[317,712,2048], filter='All', view, fixtureList;
 let historyList=[], comparison=null;
+let decisionFilter='all';
 try { historyList=JSON.parse(localStorage.getItem('botarena-v1')||'[]').slice(0,12).map(r=>duel(...r.players,r.seed)); } catch {}
 function archive() {
   historyList=[log,...historyList.filter(g=>g.seed!==log.seed||g.players.join('/')!==log.players.join('/'))].slice(0,12);
@@ -27,6 +28,7 @@ function parseSeed(s) {
 function stop(){clearInterval(timer); timer=null;}
 function loadGame(g,n=0,route='replay',origin=null) {
   comparison=origin;
+  decisionFilter='all';
   stop(); log=g; hash=logHash(log); at=n;
   if (route==='replay'||at===60) archive();
   if (location.hash==='#'+route) render(); else location.hash=route;
@@ -49,7 +51,8 @@ function arena(replay) {
     <div id="board"></div>
     <div class="foot"><span>Space &nbsp; Play / pause &nbsp; · &nbsp; ← → &nbsp; Step &nbsp; · &nbsp; Home / End &nbsp; Jump</span>
     <div>${button('export','Export JSON ↓')}${button('import','Import JSON ↑')}<a href="#developer">Bot API ↗</a></div></div>
-    <input id="file" type="file" accept=".json,application/json" hidden>`;
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    ${replay?'<section id="review"></section>':''}`;
 }
 function side(f,i) {
   const who=log.players[i], b=f.bids[i], won=f.winner===i && at>0;
@@ -90,6 +93,7 @@ function draw() {
   if (end) { stop(); archive(); }
   const status=end?(log.result==='Draw'?'Draw':log.result+' wins the duel'):timer?'Playing':at?'Paused':'Ready';
   const first=log.frames[29].score;
+  if (replay) $('#review').innerHTML=reviewPanel(log,at,decisionFilter);
   $('#board').innerHTML=`<div class="status line"><div><b class="live">● &nbsp;${status}</b> &nbsp; ${end||replay?
     'Leg 1 &nbsp; '+first.join(' – ')+' &nbsp; / &nbsp; Leg 2 &nbsp; '+log.score.map((s,i)=>s-first[i]).join(' – ')+' &nbsp; / &nbsp; Final &nbsp; '+log.score.join(' – '):
     '30 orders × 2 legs &nbsp; · &nbsp; Seats swap after leg 1'}</div>${replay?'<b>Final · '+(log.result==='Draw'?'Draw':log.result+' wins')+'</b>':metadata()}</div>
@@ -196,6 +200,10 @@ $('#app').onclick=e=>{
   if(!target)return;
   const {step:n,action,fix,diff,filter:f}=target.dataset;
   try {
+    if (target.dataset.jump) {
+      step(Number(target.dataset.jump));
+      window.scrollTo(0,0);
+    }
     if(n)step(+n);
     if(action)actions[action]();
     if(fix)loadGame(fixtureList[fix].game,60);
@@ -209,6 +217,10 @@ $('#app').onclick=e=>{
 };
 $('#app').onchange=async e=>{
   const t=e.target;
+  if (t.id==='reviewFilter') {
+    decisionFilter=t.value;
+    step(at);
+  }
   if(t.id==='speed'){
     delay=Number(t.value);
     if(timer){stop();play();}

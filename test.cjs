@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-for (const file of ['bots','duel','analysis']) {
+for (const file of ['bots','duel','analysis','review']) {
   vm.runInThisContext(fs.readFileSync(__dirname + '/game/' + file + '.js','utf8'));
 }
 const roster=Object.keys(strategies);
@@ -48,6 +48,18 @@ for(const seed of [...Array(32).keys(),317,712,2048,4294967295]) {
       assert.deepEqual(f.score,totals);
     });
     assert.deepEqual(g.score,totals);
+    const audit = reviewDuel(g,60);
+    assert.equal(audit.open + audit.won[0] + audit.won[1],60);
+    assert.equal(audit.ties,matchingFrames(g,'ties').length);
+    assert.equal(audit.open,matchingFrames(g,'empty').length);
+    assert.equal(audit.won[1],matchingFrames(g,'left').length);
+    assert.equal(audit.won[0],matchingFrames(g,'right').length);
+    assert.equal(matchingFrames(g,'swap').length % 2,0);
+    assert.equal(audit.seatWins[0]+audit.seatWins[1],60-audit.open);
+    for (const k of [0,1]) {
+      const used = 48 - g.frames[29].capacity[k] - g.frames[59].capacity[k];
+      assert.equal(audit.spent[k],used);
+    }
     assert.equal(g.result,totals[0]===totals[1]?'Draw':totals[0]>totals[1]?a:b);
   }
 }
